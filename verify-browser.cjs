@@ -7,6 +7,9 @@ async function main() {
     });
     try {
         const page = await browser.newPage();
+        page.on('console', (message) => {
+            if (message.type() !== 'debug') console.log(`Browser ${message.type()}: ${message.text()}`);
+        });
         page.on('pageerror', (error) => console.error(error.message));
         page.on('requestfailed', (request) => {
             console.error(request.url(), request.failure()?.errorText);
@@ -17,7 +20,13 @@ async function main() {
         });
         await page.goto('http://127.0.0.1:8082/', { waitUntil: 'domcontentloaded' });
         assert(await page.evaluate(() => crossOriginIsolated), 'Cross-origin isolation is required');
-        await page.waitForFunction(() => window.wglProbePassed, { polling: 250 }, { timeout: 300000 });
+        try {
+            await page.waitForFunction(() => window.wglProbePassed, { polling: 250 }, { timeout: 300000 });
+        } catch (error) {
+            const output = await page.evaluate(() => window.guestOutput || '').catch(() => '');
+            console.error(output ? `Guest terminal tail: ${JSON.stringify(output)}` : 'No guest terminal output captured.');
+            throw error;
+        }
         console.log('Chromium: WGL_PROBE_PASS');
     } finally {
         await browser.close();

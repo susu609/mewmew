@@ -43,4 +43,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --silent --show-error --fail --retry 10 --retry-connrefused http://127.0.0.1:8082/ -o /dev/null
-          node verify-browser.cjs
+          node verify-browser.cjs 2>&1 | tee browser-probe.log
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-probe-log
+          path: browser-probe.log
+          if-no-files-found: ignore
