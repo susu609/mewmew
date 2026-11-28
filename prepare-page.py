@@ -14,6 +14,15 @@ if source.count(anchor) != 1:
     raise SystemExit("Unsupported container2wasm example: xterm setup changed.")
 
 instrumentation = """
+      // The local Wine probe runs without a WebSocket network backend.
+      const networkArgs = [
+        "-netdev", "socket,id=vmnic,connect=127.0.0.1:8888",
+        "-device", "virtio-net-pci,netdev=vmnic",
+      ];
+      Module.arguments = Module.arguments.filter((arg, index, args) => {
+          const offset = networkArgs.indexOf(arg);
+          return offset < 0 || !networkArgs.every((value, i) => args[index - offset + i] === value);
+      });
       const write = xterm.write.bind(xterm);
       const decoder = new TextDecoder();
       let tail = "";
