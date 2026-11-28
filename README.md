@@ -57,3 +57,12 @@ Worker can read small byte ranges at the start, across 4 GiB, and at the
 end using `File.slice()`. The workflow runs this check before building the
 emulator. The check covers the browser file API. A guest filesystem bridge
 still needs to pass these offsets through to Wine and the Windows process.
+
+## Select a local game folder
+
+The generated page links to **Chọn thư mục game**. Select the installed
+folder containing Mewgenics.exe, resources.gpak, and steam_api64.dll.
+The browser checks the selection and can read ranges from the local files.
+This page currently tests browser file access. Connecting it to the Wine
+guest and launching the game are pending. The build uses synthetic probe
+files and does not package the selected game folder.

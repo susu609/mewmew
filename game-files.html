@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tệp game Mewgenics</title>
+<style>
+  body { background: #122226; color: #eff7f3; font: 1rem system-ui; margin: 4rem auto; max-width: 38rem; padding: 0 1.5rem; }
+  input { display: block; margin: 1rem 0; }
+  output { display: block; color: #a7e8c0; line-height: 1.5; }
+</style>
+<h1>Tệp game Mewgenics</h1>
+<label for="folder">Chọn thư mục cài đặt game</label>
+<input type="file" id="folder" webkitdirectory>
+<output id="status" for="folder" aria-live="polite"></output>
+<script type="module" src="./game-files.mjs"></script>
+</html>

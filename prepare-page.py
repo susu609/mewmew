@@ -5,6 +5,10 @@ import sys
 source = Path(sys.argv[1]).read_text().replace(
     "https://unpkg.com/xterm-pty/index.js", "https://unpkg.com/xterm-pty@0.13.0/index.js"
 ).replace("try { FS.mkdir(", "try { mod.FS.mkdir(")
+source = source.replace(
+    '<div id="terminal"></div>',
+    '<p><a href="./game-files.html">Chọn thư mục game</a></p><div id="terminal"></div>',
+)
 anchor = "      xterm.loadAddon(master);"
 if source.count(anchor) != 1:
     raise SystemExit("Unsupported container2wasm example: xterm setup changed.")

@@ -11,3 +11,4 @@ docker run --rm --init --platform linux/amd64 "$image"
 mkdir -p web
 "${C2W:-c2w}" --to-js --build-arg VM_MEMORY_SIZE_MB=768 "$image" "$PWD/web/"
 python3 prepare-page.py "$example/htdocs/index.html" web/index.html
+cp game-files.html game-files.mjs web/
