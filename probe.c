@@ -72,6 +72,10 @@ int main(void)
         return 3;
     }
 
+    printf("GL_VERSION: %s\n", glGetString(GL_VERSION));
+    printf("GL_VENDOR: %s\n", glGetString(GL_VENDOR));
+    printf("GLSL_VERSION: %s\n", glGetString(0x8B8C));
+
     unsigned char pixel[4] = {0};
     glClearColor(1, 0, 1, 1);
     glClear(GL_COLOR_BUFFER_BIT);

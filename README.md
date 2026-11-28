@@ -66,3 +66,23 @@ The browser checks the selection and can read ranges from the local files.
 This page currently tests browser file access. Connecting it to the Wine
 guest and launching the game are pending. The build uses synthetic probe
 files and does not package the selected game folder.
+
+## Browser runtime status
+
+The container2wasm baseline must boot Linux and emit `Chromium: WGL_PROBE_PASS`
+before the legacy OpenGL probe counts as passing in the browser. CI exposed
+a WebAssembly indirect-call type mismatch in GLib's `g_slist_sort` while
+QEMU was enumerating NIC models. The build adapts the two-argument comparator
+to the three-argument callback with an explicitly typed wrapper.
+
+The probe reports OpenGL and GLSL versions. Game compatibility still needs
+a native 4.4 context and a rendered GLSL 4.40 frame, followed by a guest-side
+read across 4 GiB, interactive display, and original game startup. Local
+game files must stay outside the packaged runtime.
+
+Boxedwine64 is an alternative worth testing with the same Windows probe:
+its upstream browser demo reports Wine64 and hardware-accelerated WebGL2,
+while OpenGL 4.4 support and large-file access remain to be verified.
+WebWindows and ExeBrowser provide additional reference points for native
+Windows executables in a tab. None of these upstream demos establishes
+Mewgenics compatibility.
