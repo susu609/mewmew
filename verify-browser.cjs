@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+async function main() {
+    const browser = await chromium.launch({
+        executablePath: process.env.CHROMIUM_PATH || undefined,
+    });
+    try {
+        const page = await browser.newPage();
+        page.on('pageerror', (error) => console.error(error.message));
+        page.on('requestfailed', (request) => {
+            console.error(request.url(), request.failure()?.errorText);
+        });
+        await page.addInitScript(() => {
+            // Capture terminal output before xterm scrolls earlier rows off screen.
+            window.wglProbePassed = false;
+        });
+        await page.goto('http://127.0.0.1:8082/', { waitUntil: 'domcontentloaded' });
+        assert(await page.evaluate(() => crossOriginIsolated), 'Cross-origin isolation is required');
+        await page.waitForFunction(() => window.wglProbePassed, { polling: 250 }, { timeout: 300000 });
+        console.log('Chromium: WGL_PROBE_PASS');
+    } finally {
+        await browser.close();
+    }
+}
+
+main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});

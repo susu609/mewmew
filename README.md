@@ -1,0 +1,59 @@
+# Mewgenics WebAssembly compatibility probe
+
+This experiment checks whether an x86-64 Windows program can render through
+Wine and OpenGL in QEMU WebAssembly. It uses an original synthetic program
+and does not require any Mewgenics files.
+
+## Run
+
+Install Docker with Buildx, Python 3 and container2wasm 0.8.5. Clone
+[container2wasm](https://github.com/container2wasm/container2wasm) at tag v0.8.5
+to obtain its browser example.
+
+```sh
+./build-web.sh /path/to/container2wasm/examples/emscripten-simple
+python3 serve.py
+```
+
+Open http://127.0.0.1:8082 in a browser with WebAssembly and
+SharedArrayBuffer support. The upstream terminal page fetches dependencies
+from unpkg. The local server supplies cross-origin isolation headers.
+
+The build script runs the container directly first and then builds the
+browser bundle. In either environment, `WGL_PROBE_PASS` means the synthetic
+Windows process created a WGL context, cleared a buffer to magenta, read
+back the expected RGB values, and swapped buffers. In the browser, the
+terminal reports those results from the guest. The Xvfb framebuffer itself
+is not displayed in the page. A successful result does not establish game
+compatibility, interactive display, input, audio, or playable performance.
+
+## Automated browser verification
+
+With the server running, install Playwright and its Chromium browser, then
+run the verifier. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node verify-browser.cjs
+```
+
+The verifier waits up to five minutes for the guest's success marker and
+returns a failing exit status if Chromium cannot boot the guest or the
+probe cannot complete. The browser build requires substantial free Docker
+storage, especially with the VFS storage driver. A build that stops with
+`no space left on device` has not reached browser verification.
+
+The **Browser probe** workflow can also run this verification on a GitHub
+Actions Linux runner. It is manually dispatched and emits the Chromium
+result in the job log. It does not upload any game files.
+
+## Large local file verification
+
+Run `node verify-large-file.cjs` after installing Playwright and Chromium.
+The test creates a sparse 5,134,616,316-byte file and removes it afterward.
+It selects the file through a browser file input and checks that a Web
+Worker can read small byte ranges at the start, across 4 GiB, and at the
+end using `File.slice()`. The workflow runs this check before building the
+emulator. The check covers the browser file API. A guest filesystem bridge
+still needs to pass these offsets through to Wine and the Windows process.

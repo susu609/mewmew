@@ -1,0 +1,46 @@
+name: Browser probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wgl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify local file reads past 4 GiB
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          node verify-large-file.cjs
+      - name: Get container2wasm
+        run: |
+          set -euo pipefail
+          version=v0.8.5
+          release="https://github.com/container2wasm/container2wasm/releases/download/$version"
+          archive="container2wasm-$version-linux-amd64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 "$release/$archive" -o "$archive"
+          curl --fail --location --retry 3 "$release/SHA256SUMS" -o SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          mkdir -p c2w-bin
+          tar -xf "$archive" -C c2w-bin
+          git clone --depth 1 --branch "$version" https://github.com/container2wasm/container2wasm.git
+      - name: Build and run the Windows probe in Docker
+        run: |
+          df -h .
+          docker info --format 'Docker storage driver: {{.Driver}}'
+          C2W="$RUNNER_TEMP/c2w-bin/c2w" ./build-web.sh \
+            "$RUNNER_TEMP/container2wasm/examples/emscripten-simple"
+      - name: Verify the result in Chromium
+        run: |
+          set -euo pipefail
+          python3 serve.py &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 10 --retry-connrefused http://127.0.0.1:8082/ -o /dev/null
+          node verify-browser.cjs
